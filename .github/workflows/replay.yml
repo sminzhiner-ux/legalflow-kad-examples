@@ -1,6 +1,8 @@
 name: Проверка переноса и повторов
 on:
   workflow_dispatch:
+  push:
+    branches: [check/pr-4]
 
 permissions:
   contents: read
