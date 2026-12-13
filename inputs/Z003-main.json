@@ -1,0 +1,41 @@
+{
+  "as_of": "2025-06-25T00:00:00Z",
+  "hearing": {
+    "case_id": "G01",
+    "proceeding_id": "part-Z003",
+    "court_id": "court04",
+    "hearing_id": "Z003-main",
+    "number": "G01",
+    "court": "court04"
+  },
+  "reports": [
+    {
+      "source": "pdf",
+      "record_id": "Z003",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z003",
+      "order": 1,
+      "act": "Определение от 16.06.2025",
+      "act_date": "2025-06-16",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-06-25T09:15:00",
+        "zone": "Asia/Yakutsk"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z004",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z004",
+      "order": 2,
+      "act": "Определение от 25.06.2025",
+      "act_date": "2025-06-25",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-07-16T09:00:00",
+        "zone": "Asia/Yakutsk"
+      }
+    }
+  ]
+}

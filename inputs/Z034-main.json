@@ -1,0 +1,27 @@
+{
+  "as_of": "2025-03-27T00:00:00Z",
+  "hearing": {
+    "case_id": "G31",
+    "proceeding_id": "part-Z034",
+    "court_id": "appealsZ034",
+    "hearing_id": "Z034-main",
+    "number": "G31",
+    "court": "appealsZ034"
+  },
+  "reports": [
+    {
+      "source": "pdf",
+      "record_id": "Z034",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z034",
+      "order": 1,
+      "act": "Определение от 27.03.2025",
+      "act_date": "2025-03-27",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-04-07T09:40:00",
+        "zone": "Europe/Moscow"
+      }
+    }
+  ]
+}

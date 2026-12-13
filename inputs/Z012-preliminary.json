@@ -1,0 +1,41 @@
+{
+  "as_of": "2025-03-06T00:00:00Z",
+  "hearing": {
+    "case_id": "G19",
+    "proceeding_id": "part-Z012",
+    "court_id": "court17",
+    "hearing_id": "Z012-preliminary",
+    "number": "G19",
+    "court": "court17"
+  },
+  "reports": [
+    {
+      "source": "pdf",
+      "record_id": "Z012",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z012",
+      "order": 1,
+      "act": "Определение от 04.02.2025",
+      "act_date": "2025-02-04",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-03-06T09:30:00",
+        "zone": "Europe/Moscow"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z013",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z013",
+      "order": 2,
+      "act": "Протокольное определение от 06.03.2025",
+      "act_date": "2025-03-06",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-04-09T11:45:00",
+        "zone": "Europe/Moscow"
+      }
+    }
+  ]
+}

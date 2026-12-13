@@ -1,0 +1,27 @@
+{
+  "as_of": "2025-10-13T00:00:00Z",
+  "hearing": {
+    "case_id": "G32",
+    "proceeding_id": "part-Z086",
+    "court_id": "court45",
+    "hearing_id": "Z086-additional_decision",
+    "number": "G32",
+    "court": "court45"
+  },
+  "reports": [
+    {
+      "source": "pdf",
+      "record_id": "Z086",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z086",
+      "order": 1,
+      "act": "Определение от 13.10.2025",
+      "act_date": "2025-10-13",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-11-05T16:00:00",
+        "zone": "Asia/Novosibirsk"
+      }
+    }
+  ]
+}

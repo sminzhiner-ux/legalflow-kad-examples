@@ -1,0 +1,35 @@
+{
+  "as_of": "2024-11-18T00:00:00Z",
+  "hearing": {
+    "case_id": "G31",
+    "proceeding_id": "part-Z024",
+    "court_id": "court40",
+    "hearing_id": "Z024-main",
+    "number": "G31",
+    "court": "court40"
+  },
+  "reports": [
+    {
+      "source": "pdf",
+      "record_id": "Z024",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z024",
+      "order": 1,
+      "act": "Определение от 18.11.2024",
+      "act_date": "2024-11-18",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-01-20T12:10:00",
+        "zone": "Europe/Moscow"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z025",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z025",
+      "act": "Определение от 18.11.2024",
+      "act_date": "2024-11-18"
+    }
+  ]
+}

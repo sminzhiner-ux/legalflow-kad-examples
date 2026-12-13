@@ -1,0 +1,55 @@
+{
+  "as_of": "2024-07-24T00:00:00Z",
+  "hearing": {
+    "case_id": "G32",
+    "proceeding_id": "part-Z065",
+    "court_id": "court45",
+    "hearing_id": "Z065-main",
+    "number": "G32",
+    "court": "court45"
+  },
+  "reports": [
+    {
+      "source": "pdf",
+      "record_id": "Z065",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z065",
+      "order": 1,
+      "act": "Определение от 29.05.2024",
+      "act_date": "2024-05-29",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2024-06-13T10:30:00",
+        "zone": "Asia/Novosibirsk"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z066",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z066",
+      "order": 2,
+      "act": "Определение от 13.06.2024",
+      "act_date": "2024-06-13",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2024-07-24T16:00:00",
+        "zone": "Asia/Novosibirsk"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z067",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z067",
+      "order": 3,
+      "act": "Определение от 24.07.2024",
+      "act_date": "2024-07-24",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2024-08-12T16:00:00",
+        "zone": "Asia/Novosibirsk"
+      }
+    }
+  ]
+}

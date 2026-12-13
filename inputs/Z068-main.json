@@ -1,0 +1,251 @@
+{
+  "as_of": "2025-10-06T00:00:00Z",
+  "hearing": {
+    "case_id": "G32",
+    "proceeding_id": "part-Z068",
+    "court_id": "court45",
+    "hearing_id": "Z068-main",
+    "number": "G32",
+    "court": "court45"
+  },
+  "reports": [
+    {
+      "source": "pdf",
+      "record_id": "Z068",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z068",
+      "order": 1,
+      "act": "Определение от 12.08.2024",
+      "act_date": "2024-08-12",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2024-09-17T09:30:00",
+        "zone": "Asia/Novosibirsk"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z069",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z069",
+      "order": 2,
+      "act": "Определение от 17.09.2024",
+      "act_date": "2024-09-17",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2024-10-16T10:30:00",
+        "zone": "Asia/Novosibirsk"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z070",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z070",
+      "order": 3,
+      "act": "Определение от 16.10.2024",
+      "act_date": "2024-10-16",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2024-11-13T13:30:00",
+        "zone": "Asia/Novosibirsk"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z071",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z071",
+      "order": 4,
+      "act": "Определение от 13.11.2024",
+      "act_date": "2024-11-13",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2024-12-25T10:30:00",
+        "zone": "Asia/Novosibirsk"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z072",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z072",
+      "order": 5,
+      "act": "Определение от 25.12.2024",
+      "act_date": "2024-12-25",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-01-23T14:30:00",
+        "zone": "Asia/Novosibirsk"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z073",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z073",
+      "order": 6,
+      "act": "Определение от 20.01.2025",
+      "act_date": "2025-01-20",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-02-13T14:30:00",
+        "zone": "Asia/Novosibirsk"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z074",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z074",
+      "order": 7,
+      "act": "Определение от 13.02.2025",
+      "act_date": "2025-02-13",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-04-08T13:30:00",
+        "zone": "Asia/Novosibirsk"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z075",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z075",
+      "order": 8,
+      "act": "Определение от 08.04.2025",
+      "act_date": "2025-04-08",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-05-14T11:00:00",
+        "zone": "Asia/Novosibirsk"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z076",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z076",
+      "order": 9,
+      "act": "Определение от 14.05.2025",
+      "act_date": "2025-05-14",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-06-10T11:15:00",
+        "zone": "Asia/Novosibirsk"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z077",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z077",
+      "order": 10,
+      "act": "Протокольное определение от 10.06.2025",
+      "act_date": "2025-06-10",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-06-26T11:00:00",
+        "zone": "Asia/Novosibirsk"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z078",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z078",
+      "order": 11,
+      "act": "Протокольное определение от 26.06.2025",
+      "act_date": "2025-06-26",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-06-30T09:00:00",
+        "zone": "Asia/Novosibirsk"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z079",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z079",
+      "order": 12,
+      "act": "Определение от 30.06.2025",
+      "act_date": "2025-06-30",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-08-08T09:30:00",
+        "zone": "Asia/Novosibirsk"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z080",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z080",
+      "order": 13,
+      "act": "Определение от 08.08.2025",
+      "act_date": "2025-08-08",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-08-28T10:30:00",
+        "zone": "Asia/Novosibirsk"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z081",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z081",
+      "order": 14,
+      "act": "Определение от 28.08.2025",
+      "act_date": "2025-08-28",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-09-12T09:15:00",
+        "zone": "Asia/Novosibirsk"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z082",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z082",
+      "order": 15,
+      "act": "Определение от 12.09.2025",
+      "act_date": "2025-09-12",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-09-30T16:30:00",
+        "zone": "Asia/Novosibirsk"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z083",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z083",
+      "order": 16,
+      "act": "Протокольное определение от 30.09.2025",
+      "act_date": "2025-09-30",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-10-06T14:30:00",
+        "zone": "Asia/Novosibirsk"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z084",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z084",
+      "order": 17,
+      "act": "Протокольное определение от 06.10.2025",
+      "act_date": "2025-10-06",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-10-07T14:30:00",
+        "zone": "Asia/Novosibirsk"
+      }
+    }
+  ]
+}

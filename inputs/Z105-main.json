@@ -1,0 +1,167 @@
+{
+  "as_of": "2025-07-30T00:00:00Z",
+  "hearing": {
+    "case_id": "G74",
+    "proceeding_id": "part-Z105",
+    "court_id": "court82",
+    "hearing_id": "Z105-main",
+    "number": "G74",
+    "court": "court82"
+  },
+  "reports": [
+    {
+      "source": "pdf",
+      "record_id": "Z105",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z105",
+      "order": 1,
+      "act": "Определение от 02.09.2024",
+      "act_date": "2024-09-02",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2024-09-24T13:10:00",
+        "zone": "Europe/Moscow"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z106",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z106",
+      "order": 2,
+      "act": "Определение от 24.09.2024",
+      "act_date": "2024-09-24",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2024-10-22T14:45:00",
+        "zone": "Europe/Moscow"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z108",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z108",
+      "order": 3,
+      "act": "Определение от 22.10.2024",
+      "act_date": "2024-10-22",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2024-11-25T13:45:00",
+        "zone": "Europe/Moscow"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z109",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z109",
+      "order": 4,
+      "act": "Определение от 25.11.2024",
+      "act_date": "2024-11-25",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-01-27T11:15:00",
+        "zone": "Europe/Moscow"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z110",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z110",
+      "order": 5,
+      "act": "Определение от 27.01.2025",
+      "act_date": "2025-01-27",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-02-10T11:15:00",
+        "zone": "Europe/Moscow"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z111",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z111",
+      "order": 6,
+      "act": "Определение от 10.02.2025",
+      "act_date": "2025-02-10",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-03-31T14:00:00",
+        "zone": "Europe/Moscow"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z112",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z112",
+      "order": 7,
+      "act": "Определение от 31.03.2025",
+      "act_date": "2025-03-31",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-06-17T11:00:00",
+        "zone": "Europe/Moscow"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z114",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z114",
+      "order": 8,
+      "act": "Определение от 24.04.2025",
+      "act_date": "2025-04-24",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-06-17T11:00:00",
+        "zone": "Europe/Moscow"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z115",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z115",
+      "order": 9,
+      "act": "Определение от 17.06.2025",
+      "act_date": "2025-06-17",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-07-16T14:15:00",
+        "zone": "Europe/Moscow"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z116",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z116",
+      "order": 10,
+      "act": "Протокольное определение от 16.07.2025",
+      "act_date": "2025-07-16",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-07-30T14:00:00",
+        "zone": "Europe/Moscow"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z117",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z117",
+      "order": 11,
+      "act": "Протокольное определение от 30.07.2025",
+      "act_date": "2025-07-30",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-08-13T15:40:00",
+        "zone": "Europe/Moscow"
+      }
+    }
+  ]
+}

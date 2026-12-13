@@ -1,0 +1,27 @@
+{
+  "as_of": "2026-07-13T00:00:00Z",
+  "hearing": {
+    "case_id": "G66",
+    "proceeding_id": "part-D081",
+    "court_id": "appeal14",
+    "hearing_id": "D081-main",
+    "number": "G66",
+    "court": "appeal14"
+  },
+  "reports": [
+    {
+      "source": "pdf",
+      "record_id": "D081",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "D081",
+      "order": 1,
+      "act": "Определение от 13.07.2026",
+      "act_date": "2026-07-13",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2026-09-10T14:20:00",
+        "zone": "Europe/Moscow"
+      }
+    }
+  ]
+}

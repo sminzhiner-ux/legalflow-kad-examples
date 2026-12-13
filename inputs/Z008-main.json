@@ -1,0 +1,27 @@
+{
+  "as_of": "2025-09-23T00:00:00Z",
+  "hearing": {
+    "case_id": "G01",
+    "proceeding_id": "part-Z008",
+    "court_id": "court04",
+    "hearing_id": "Z008-main",
+    "number": "G01",
+    "court": "court04"
+  },
+  "reports": [
+    {
+      "source": "pdf",
+      "record_id": "Z008",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z008",
+      "order": 1,
+      "act": "Определение от 23.09.2025",
+      "act_date": "2025-09-23",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-10-09T10:15:00",
+        "zone": "Asia/Yakutsk"
+      }
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "as_of": "2025-08-06T00:00:00Z",
+  "hearing": {
+    "case_id": "G31",
+    "proceeding_id": "part-Z029",
+    "court_id": "court40",
+    "hearing_id": "Z029-main",
+    "number": "G31",
+    "court": "court40"
+  },
+  "reports": [
+    {
+      "source": "pdf",
+      "record_id": "Z029",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z029",
+      "order": 1,
+      "act": "Определение от 22.01.2025",
+      "act_date": "2025-01-22",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-03-19T10:00:00",
+        "zone": "Europe/Moscow"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z030",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z029",
+      "order": 1,
+      "act": "Определение от 22.01.2025",
+      "act_date": "2025-01-22",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-03-19T10:00:00",
+        "zone": "Europe/Moscow"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z033",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z033",
+      "order": 2,
+      "act": "Определение от 19.03.2025",
+      "act_date": "2025-03-19",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-05-28T10:00:00",
+        "zone": "Europe/Moscow"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z037",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z037",
+      "order": 3,
+      "act": "Определение от 28.05.2025",
+      "act_date": "2025-05-28",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-08-06T15:00:00",
+        "zone": "Europe/Moscow"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z038",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z037",
+      "order": 3,
+      "act": "Определение от 28.05.2025",
+      "act_date": "2025-05-28",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-08-06T15:00:00",
+        "zone": "Europe/Moscow"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z039",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z037",
+      "order": 3,
+      "act": "Определение от 28.05.2025",
+      "act_date": "2025-05-28",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-08-06T15:00:00",
+        "zone": "Europe/Moscow"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z040",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z040",
+      "order": 4,
+      "act": "Определение от 06.08.2025",
+      "act_date": "2025-08-06",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-09-10T15:00:00",
+        "zone": "Europe/Moscow"
+      }
+    }
+  ]
+}

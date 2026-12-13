@@ -1,0 +1,41 @@
+{
+  "as_of": "2026-07-14T00:00:00Z",
+  "hearing": {
+    "case_id": "G54",
+    "proceeding_id": "part-D063",
+    "court_id": "districtVolga",
+    "hearing_id": "D063-main",
+    "number": "G54",
+    "court": "districtVolga"
+  },
+  "reports": [
+    {
+      "source": "pdf",
+      "record_id": "D063",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "D063",
+      "order": 1,
+      "act": "Определение от 21.05.2026",
+      "act_date": "2026-05-21",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2026-07-23T14:00:00",
+        "zone": "Europe/Moscow"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "D064",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "D064",
+      "order": 2,
+      "act": "Определение от 14.07.2026",
+      "act_date": "2026-07-14",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2026-07-23T14:00:00",
+        "zone": "Europe/Moscow"
+      }
+    }
+  ]
+}

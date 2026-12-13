@@ -1,0 +1,27 @@
+{
+  "as_of": "2024-07-18T00:00:00Z",
+  "hearing": {
+    "case_id": "G52",
+    "proceeding_id": "part-Z092",
+    "court_id": "court53",
+    "hearing_id": "Z092-preliminary",
+    "number": "G52",
+    "court": "court53"
+  },
+  "reports": [
+    {
+      "source": "pdf",
+      "record_id": "Z092",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z092",
+      "order": 1,
+      "act": "Определение от 18.07.2024",
+      "act_date": "2024-07-18",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2024-09-17T10:45:00",
+        "zone": "Europe/Moscow"
+      }
+    }
+  ]
+}

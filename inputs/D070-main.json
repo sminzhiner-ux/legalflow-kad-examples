@@ -1,0 +1,27 @@
+{
+  "as_of": "2026-08-31T00:00:00Z",
+  "hearing": {
+    "case_id": "G58",
+    "proceeding_id": "part-D070",
+    "court_id": "districtVolga",
+    "hearing_id": "D070-main",
+    "number": "G58",
+    "court": "districtVolga"
+  },
+  "reports": [
+    {
+      "source": "pdf",
+      "record_id": "D070",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "D070",
+      "order": 1,
+      "act": "Определение от 31.08.2026",
+      "act_date": "2026-08-31",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2026-10-27T11:20:00",
+        "zone": "Europe/Moscow"
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "as_of": "2023-02-01T00:00:00Z",
+  "hearing": {
+    "case_id": "G32",
+    "proceeding_id": "part-Z047",
+    "court_id": "court45",
+    "hearing_id": "Z047-preliminary",
+    "number": "G32",
+    "court": "court45"
+  },
+  "reports": [
+    {
+      "source": "pdf",
+      "record_id": "Z047",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z047",
+      "order": 1,
+      "act": "Определение от 01.02.2023",
+      "act_date": "2023-02-01",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2023-03-15T09:45:00",
+        "zone": "Asia/Novosibirsk"
+      }
+    }
+  ]
+}

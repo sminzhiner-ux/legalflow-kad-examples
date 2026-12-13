@@ -1,0 +1,27 @@
+{
+  "as_of": "2025-11-27T00:00:00Z",
+  "hearing": {
+    "case_id": "G32",
+    "proceeding_id": "part-Z089",
+    "court_id": "appealsZ089",
+    "hearing_id": "Z089-main",
+    "number": "G32",
+    "court": "appealsZ089"
+  },
+  "reports": [
+    {
+      "source": "pdf",
+      "record_id": "Z089",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z089",
+      "order": 1,
+      "act": "Определение от 27.11.2025",
+      "act_date": "2025-11-27",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2026-01-19T10:30:00",
+        "zone": "Asia/Tomsk"
+      }
+    }
+  ]
+}

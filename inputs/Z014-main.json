@@ -1,0 +1,55 @@
+{
+  "as_of": "2025-06-25T00:00:00Z",
+  "hearing": {
+    "case_id": "G19",
+    "proceeding_id": "part-Z014",
+    "court_id": "court17",
+    "hearing_id": "Z014-main",
+    "number": "G19",
+    "court": "court17"
+  },
+  "reports": [
+    {
+      "source": "pdf",
+      "record_id": "Z014",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z014",
+      "order": 1,
+      "act": "Протокольное определение от 09.04.2025",
+      "act_date": "2025-04-09",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-05-22T10:30:00",
+        "zone": "Europe/Moscow"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z015",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z015",
+      "order": 2,
+      "act": "Протокольное определение от 22.05.2025",
+      "act_date": "2025-05-22",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-06-25T11:00:00",
+        "zone": "Europe/Moscow"
+      }
+    },
+    {
+      "source": "pdf",
+      "record_id": "Z016",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "Z016",
+      "order": 3,
+      "act": "Определение от 25.06.2025",
+      "act_date": "2025-06-25",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2025-08-27T11:00:00",
+        "zone": "Europe/Moscow"
+      }
+    }
+  ]
+}

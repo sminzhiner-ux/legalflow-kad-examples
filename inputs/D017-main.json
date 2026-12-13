@@ -1,0 +1,27 @@
+{
+  "as_of": "2026-08-21T00:00:00Z",
+  "hearing": {
+    "case_id": "G16",
+    "proceeding_id": "part-D017",
+    "court_id": "court12",
+    "hearing_id": "D017-main",
+    "number": "G16",
+    "court": "court12"
+  },
+  "reports": [
+    {
+      "source": "pdf",
+      "record_id": "D017",
+      "received_at": "2026-12-13T07:31:03Z",
+      "act_id": "D017",
+      "order": 1,
+      "act": "Определение от 21.08.2026",
+      "act_date": "2026-08-21",
+      "decision": {
+        "kind": "scheduled",
+        "local": "2026-09-17T12:00:00",
+        "zone": "Europe/Volgograd"
+      }
+    }
+  ]
+}
