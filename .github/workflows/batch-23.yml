@@ -75,12 +75,18 @@ jobs:
             sleep 10
           done
           [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
-          gh api --method GET "repos/$GITHUB_REPOSITORY/contents/input.p7m?ref=$commit" \
-            -H 'Accept: application/vnd.github.raw+json' > envelope.p7m
+          git init --bare -q relay.git
+          git --git-dir=relay.git fetch --quiet --depth=1 --no-tags \
+            "https://github.com/$GITHUB_REPOSITORY.git" "refs/heads/$tmpref"
+          test "$(git --git-dir=relay.git rev-parse FETCH_HEAD)" = "$commit"
+          git --git-dir=relay.git cat-file blob "$commit:input.p7m" > envelope.p7m
+          test "$(stat -c %s envelope.p7m)" -gt 52166768
+          echo "Архив получен в двоичном виде"
           openssl cms -decrypt -binary -inform DER -in envelope.p7m -recip receive.crt \
             -inkey receive.key -out input.zip 2>/dev/null
           echo '8edf76d5b89bb1549eca20b17250cc094beb87412b04e340a4c54fbd7e45a397  input.zip' | sha256sum --check --status
           chmod 0444 input.zip
+          echo "Контрольная сумма совпала"
       - name: Дважды проверить каждый вариант без сети, записи и вывода текстов
         run: |
           set -eu
