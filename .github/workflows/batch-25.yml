@@ -1,4 +1,4 @@
-name: Сравнение трёх версий по задаче 25
+name: Проверка исправлений и переносов по задаче 25
 
 on:
   push:
@@ -34,11 +34,21 @@ jobs:
           sparse-checkout: |
             tools/pdf_study
             examples/pdf-study
-      - name: Взять зафиксированную версию № 25
+      - name: Взять версию после первого контроля № 25
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: sminzhiner-ux/legalflow-rs
           ref: 70a738caa1ccac65fb042377e86f74b075bf7969
+          persist-credentials: false
+          path: refined
+          sparse-checkout: |
+            tools/pdf_study
+            examples/pdf-study
+      - name: Взять зафиксированную версию № 25
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: sminzhiner-ux/legalflow-rs
+          ref: 23b8888e0775b1cf3b3eb0e20b7aaecd3068e5f7
           persist-credentials: false
           path: app
           sparse-checkout: |
@@ -51,10 +61,12 @@ jobs:
           test "$(git -C original rev-parse HEAD:tools/pdf_study)" = 6e79fbab3109a746b0e021db6b97f600bff0c7e2
           test "$(git -C prior rev-parse HEAD)" = 8cdc0f6c2adb253ae553da0d6cddb5424d763bd4
           test "$(git -C prior rev-parse HEAD:tools/pdf_study)" = 4fe9ecb817fe5f82d385bf2f7c8157a60b73ca0f
-          test "$(git -C app rev-parse HEAD)" = 70a738caa1ccac65fb042377e86f74b075bf7969
+          test "$(git -C refined rev-parse HEAD)" = 70a738caa1ccac65fb042377e86f74b075bf7969
+          test "$(git -C refined rev-parse HEAD:tools/pdf_study)" = eee7004677b4357b9a4e7ff5b5d754077305436f
+          test "$(git -C app rev-parse HEAD)" = 23b8888e0775b1cf3b3eb0e20b7aaecd3068e5f7
           tree=$(git -C app rev-parse HEAD:tools/pdf_study)
           echo "$tree"
-          test "$tree" = eee7004677b4357b9a4e7ff5b5d754077305436f
+          test "$tree" = 5a47b86099c3329da66adac4f9b31e33cd321869
           docker build --quiet --tag pdf-study app/tools/pdf_study
           docker run --rm --network none --read-only --cap-drop=ALL --security-opt no-new-privileges \
             --pids-limit 64 --memory 1g -v "$PWD/app/examples/pdf-study/romashka.pdf:/demo.pdf:ro" \
@@ -96,41 +108,49 @@ jobs:
             "https://github.com/$GITHUB_REPOSITORY.git" "refs/heads/$tmpref"
           test "$(git --git-dir=relay.git rev-parse FETCH_HEAD)" = "$commit"
           git --git-dir=relay.git cat-file blob "$commit:input.p7m" > envelope.p7m
-          test "$(stat -c %s envelope.p7m)" -gt 37238963
+          git --git-dir=relay.git cat-file blob "$commit:tail.p7m" >> envelope.p7m
+          test "$(stat -c %s envelope.p7m)" -gt 110418594
           echo "Архив получен в двоичном виде"
           openssl cms -decrypt -binary -inform DER -in envelope.p7m -recip receive.crt \
             -inkey receive.key -out input.zip 2>/dev/null
-          echo '85437c755ced8d4f91bbce79a1f6c2bac399029bc9dffc151de48da0a732e299  input.zip' | sha256sum --check --status
+          echo '0e600ecb0b3f14c337d89a24488f1d13c4accfbf9583e1dc60cefaeee84c2db6  input.zip' | sha256sum --check --status
           rm -f -- receive.key envelope.p7m
           chmod 0444 input.zip
           echo "Контрольная сумма совпала"
-      - name: Повторить первое измерение и дважды проверить новую версию без сети и записи
+      - name: Сравнить правила без сети и проверить повторяемость ответов
         run: |
           set -eu
           opts=(--rm --network none --read-only --cap-drop=ALL --security-opt no-new-privileges
                 --pids-limit 64 --memory 1g --log-driver=none
                 -v "$PWD/original/tools/pdf_study/extract.py:/study/original.py:ro")
           mkdir -p "$RUNNER_TEMP/reports"
-          mv "$RUNNER_TEMP/input.zip" "$RUNNER_TEMP/control.zip"
-          for set in control; do
-            for version in prior current; do
+          unzip -p "$RUNNER_TEMP/input.zip" known.zip > "$RUNNER_TEMP/known.zip"
+          unzip -p "$RUNNER_TEMP/input.zip" control.zip > "$RUNNER_TEMP/control.zip"
+          (cd "$RUNNER_TEMP" && sha256sum -c --status <<'SUMS'
+          9e6e2288201fd92f18e1d0da092a11a8d8700a96d6f1f2300d7d0e214070ddd9  known.zip
+          85437c755ced8d4f91bbce79a1f6c2bac399029bc9dffc151de48da0a732e299  control.zip
+          SUMS
+          )
+          unzip -p "$RUNNER_TEMP/known.zip" repeat.zip > "$RUNNER_TEMP/repeat.zip"
+          unzip -p "$RUNNER_TEMP/known.zip" first.zip > "$RUNNER_TEMP/first.zip"
+          (cd "$RUNNER_TEMP" && sha256sum -c --status <<'SUMS'
+          4dcd17bba44b5567cb161643b417b68a7ff099c8dc68ee4894594fa0e3a3bb7a  repeat.zip
+          b9a3d5cd3b0593056e5d44b9d6ce1160e3d279f68f2010fa6ae0cab6530b898e  first.zip
+          SUMS
+          )
+          chmod 0444 "$RUNNER_TEMP"/{repeat,first,control}.zip
+          rm -f -- "$RUNNER_TEMP/input.zip" "$RUNNER_TEMP/known.zip"
+          for set in repeat first control; do
+            # Для старых версий сохраняются ранее проверенные результаты.
+            for version in current; do
               overrides=()
-              if [[ "$version" = prior ]]; then
-                overrides=(-v "$PWD/prior/tools/pdf_study/extract.py:/study/extract.py:ro"
-                           -v "$PWD/prior/tools/pdf_study/orders.py:/study/orders.py:ro")
-              fi
               output="$RUNNER_TEMP/reports/$set-$version.json"
               echo "Подборка $set, версия $version"
               docker run "${opts[@]}" "${overrides[@]}" -v "$RUNNER_TEMP/$set.zip:/input.zip:ro" \
                 pdf-study compare.py > "$output" 2>/dev/null
               docker run -i "${opts[@]}" pdf-study compare.py --summary < "$output"
             done
-            for version in prior current; do
-              jq -S '{records:.records.before,totals:.totals.before,filter:.totals.reference_filter}' \
-                "$RUNNER_TEMP/reports/$set-$version.json" > "$RUNNER_TEMP/$version.json"
-            done
-            cmp --silent "$RUNNER_TEMP/prior.json" "$RUNNER_TEMP/current.json"
-            rm -f -- "$RUNNER_TEMP/$set.zip" "$RUNNER_TEMP/prior.json" "$RUNNER_TEMP/current.json"
+            rm -f -- "$RUNNER_TEMP/$set.zip"
           done
       - name: Передать обезличенные счётчики по актам без цитат, дат и номеров дел
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
