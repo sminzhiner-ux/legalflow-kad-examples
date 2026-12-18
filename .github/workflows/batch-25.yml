@@ -28,7 +28,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: sminzhiner-ux/legalflow-rs
-          ref: cd7fbc6e014a2c7b73df005c0bee458e75ba3829
+          ref: a48ee5bc4e7790e672b6773364deddcd31cd9117
           persist-credentials: false
           path: app
           sparse-checkout: |
@@ -39,10 +39,10 @@ jobs:
           set -eu
           test "$(git -C original rev-parse HEAD)" = e1072694019146787fd4bded963fdc993bd1b170
           test "$(git -C original rev-parse HEAD:tools/pdf_study)" = 6e79fbab3109a746b0e021db6b97f600bff0c7e2
-          test "$(git -C app rev-parse HEAD)" = cd7fbc6e014a2c7b73df005c0bee458e75ba3829
+          test "$(git -C app rev-parse HEAD)" = a48ee5bc4e7790e672b6773364deddcd31cd9117
           tree=$(git -C app rev-parse HEAD:tools/pdf_study)
           echo "$tree"
-          test "$tree" = cc8ada9840beda2e897a22d7b7a9838b5c9ccf7e
+          test "$tree" = 0bcf73329f3d64b07477e370440c7fc4e406f953
           docker build --quiet --tag pdf-study app/tools/pdf_study
           docker run --rm --network none --read-only --cap-drop=ALL --security-opt no-new-privileges \
             --pids-limit 64 --memory 1g -v "$PWD/app/examples/pdf-study/romashka.pdf:/demo.pdf:ro" \
@@ -84,11 +84,11 @@ jobs:
             "https://github.com/$GITHUB_REPOSITORY.git" "refs/heads/$tmpref"
           test "$(git --git-dir=relay.git rev-parse FETCH_HEAD)" = "$commit"
           git --git-dir=relay.git cat-file blob "$commit:input.p7m" > envelope.p7m
-          test "$(stat -c %s envelope.p7m)" -gt 37535323
+          test "$(stat -c %s envelope.p7m)" -gt 37535857
           echo "Архив получен в двоичном виде"
           openssl cms -decrypt -binary -inform DER -in envelope.p7m -recip receive.crt \
             -inkey receive.key -out input.zip 2>/dev/null
-          echo 'b3fc0339f4fb50cdf166044300cd59a9b9809219762fe7a1538f350a5b3efe1d  input.zip' | sha256sum --check --status
+          echo '4dcd17bba44b5567cb161643b417b68a7ff099c8dc68ee4894594fa0e3a3bb7a  input.zip' | sha256sum --check --status
           rm -f -- receive.key envelope.p7m
           chmod 0444 input.zip
           echo "Контрольная сумма совпала"
