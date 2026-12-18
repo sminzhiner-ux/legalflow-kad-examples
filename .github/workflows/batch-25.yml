@@ -14,59 +14,29 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - name: Взять первоначальные правила № 23
+      - name: Получить все проверяемые версии за одно обращение к репозиторию
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: sminzhiner-ux/legalflow-rs
-          ref: e1072694019146787fd4bded963fdc993bd1b170
-          persist-credentials: false
-          path: original
-          sparse-checkout: |
-            tools/pdf_study
-            examples/pdf-study
-      - name: Взять первое решение № 25
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          repository: sminzhiner-ux/legalflow-rs
-          ref: 8cdc0f6c2adb253ae553da0d6cddb5424d763bd4
-          persist-credentials: false
-          path: prior
-          sparse-checkout: |
-            tools/pdf_study
-            examples/pdf-study
-      - name: Взять версию после первого контроля № 25
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          repository: sminzhiner-ux/legalflow-rs
-          ref: 70a738caa1ccac65fb042377e86f74b075bf7969
-          persist-credentials: false
-          path: refined
-          sparse-checkout: |
-            tools/pdf_study
-            examples/pdf-study
-      - name: Взять зафиксированную версию № 25
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          repository: sminzhiner-ux/legalflow-rs
-          ref: 23b8888e0775b1cf3b3eb0e20b7aaecd3068e5f7
+          ref: ceb1a49008adf7f5dd4b242e90e95624e619e8d9
           persist-credentials: false
           path: app
-          sparse-checkout: |
-            tools/pdf_study
-            examples/pdf-study
-      - name: Сверить версию и подготовить изолированное окружение
+          fetch-depth: 0
+      - name: Сверить версии и подготовить изолированное окружение
         run: |
-          set -eu
-          test "$(git -C original rev-parse HEAD)" = e1072694019146787fd4bded963fdc993bd1b170
-          test "$(git -C original rev-parse HEAD:tools/pdf_study)" = 6e79fbab3109a746b0e021db6b97f600bff0c7e2
-          test "$(git -C prior rev-parse HEAD)" = 8cdc0f6c2adb253ae553da0d6cddb5424d763bd4
-          test "$(git -C prior rev-parse HEAD:tools/pdf_study)" = 4fe9ecb817fe5f82d385bf2f7c8157a60b73ca0f
-          test "$(git -C refined rev-parse HEAD)" = 70a738caa1ccac65fb042377e86f74b075bf7969
-          test "$(git -C refined rev-parse HEAD:tools/pdf_study)" = eee7004677b4357b9a4e7ff5b5d754077305436f
-          test "$(git -C app rev-parse HEAD)" = 23b8888e0775b1cf3b3eb0e20b7aaecd3068e5f7
+          set -eu -o pipefail
+          git -C app merge-base --is-ancestor e1072694019146787fd4bded963fdc993bd1b170 HEAD
+          test "$(git -C app rev-parse e1072694019146787fd4bded963fdc993bd1b170:tools/pdf_study)" = 6e79fbab3109a746b0e021db6b97f600bff0c7e2
+          mkdir -p original
+          git -C app archive e1072694019146787fd4bded963fdc993bd1b170 -- tools/pdf_study | tar -x -C original
+          git -C app merge-base --is-ancestor 8cdc0f6c2adb253ae553da0d6cddb5424d763bd4 HEAD
+          test "$(git -C app rev-parse 8cdc0f6c2adb253ae553da0d6cddb5424d763bd4:tools/pdf_study)" = 4fe9ecb817fe5f82d385bf2f7c8157a60b73ca0f
+          git -C app merge-base --is-ancestor 70a738caa1ccac65fb042377e86f74b075bf7969 HEAD
+          test "$(git -C app rev-parse 70a738caa1ccac65fb042377e86f74b075bf7969:tools/pdf_study)" = eee7004677b4357b9a4e7ff5b5d754077305436f
+          test "$(git -C app rev-parse HEAD)" = ceb1a49008adf7f5dd4b242e90e95624e619e8d9
           tree=$(git -C app rev-parse HEAD:tools/pdf_study)
           echo "$tree"
-          test "$tree" = 5a47b86099c3329da66adac4f9b31e33cd321869
+          test "$tree" = a2b63fc0d65a371f994f8411df41cff496dceba4
           docker build --quiet --tag pdf-study app/tools/pdf_study
           docker run --rm --network none --read-only --cap-drop=ALL --security-opt no-new-privileges \
             --pids-limit 64 --memory 1g -v "$PWD/app/examples/pdf-study/romashka.pdf:/demo.pdf:ro" \
@@ -104,8 +74,11 @@ jobs:
           done
           [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
           git init --bare -q relay.git
-          git --git-dir=relay.git fetch --quiet --depth=1 --no-tags \
-            "https://github.com/$GITHUB_REPOSITORY.git" "refs/heads/$tmpref"
+          for delay in 0 8 20 40; do
+            sleep "$delay"
+            if git --git-dir=relay.git fetch --quiet --depth=1 --no-tags \
+            "https://github.com/$GITHUB_REPOSITORY.git" "refs/heads/$tmpref"; then break; fi
+          done
           test "$(git --git-dir=relay.git rev-parse FETCH_HEAD)" = "$commit"
           git --git-dir=relay.git cat-file blob "$commit:input.p7m" > envelope.p7m
           git --git-dir=relay.git cat-file blob "$commit:tail.p7m" >> envelope.p7m
