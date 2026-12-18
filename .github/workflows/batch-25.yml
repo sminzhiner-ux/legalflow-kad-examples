@@ -96,11 +96,11 @@ jobs:
             "https://github.com/$GITHUB_REPOSITORY.git" "refs/heads/$tmpref"
           test "$(git --git-dir=relay.git rev-parse FETCH_HEAD)" = "$commit"
           git --git-dir=relay.git cat-file blob "$commit:input.p7m" > envelope.p7m
-          test "$(stat -c %s envelope.p7m)" -gt 73179417
+          test "$(stat -c %s envelope.p7m)" -gt 37238963
           echo "Архив получен в двоичном виде"
           openssl cms -decrypt -binary -inform DER -in envelope.p7m -recip receive.crt \
             -inkey receive.key -out input.zip 2>/dev/null
-          echo '9e6e2288201fd92f18e1d0da092a11a8d8700a96d6f1f2300d7d0e214070ddd9  input.zip' | sha256sum --check --status
+          echo '85437c755ced8d4f91bbce79a1f6c2bac399029bc9dffc151de48da0a732e299  input.zip' | sha256sum --check --status
           rm -f -- receive.key envelope.p7m
           chmod 0444 input.zip
           echo "Контрольная сумма совпала"
@@ -111,16 +111,8 @@ jobs:
                 --pids-limit 64 --memory 1g --log-driver=none
                 -v "$PWD/original/tools/pdf_study/extract.py:/study/original.py:ro")
           mkdir -p "$RUNNER_TEMP/reports"
-          unzip -p "$RUNNER_TEMP/input.zip" repeat.zip > "$RUNNER_TEMP/repeat.zip"
-          unzip -p "$RUNNER_TEMP/input.zip" first.zip > "$RUNNER_TEMP/first.zip"
-          (cd "$RUNNER_TEMP" && sha256sum -c --status <<'SUMS'
-          4dcd17bba44b5567cb161643b417b68a7ff099c8dc68ee4894594fa0e3a3bb7a  repeat.zip
-          b9a3d5cd3b0593056e5d44b9d6ce1160e3d279f68f2010fa6ae0cab6530b898e  first.zip
-          SUMS
-          )
-          chmod 0444 "$RUNNER_TEMP"/{repeat,first}.zip
-          rm -f -- "$RUNNER_TEMP/input.zip"
-          for set in repeat first; do
+          mv "$RUNNER_TEMP/input.zip" "$RUNNER_TEMP/control.zip"
+          for set in control; do
             for version in prior current; do
               overrides=()
               if [[ "$version" = prior ]]; then
