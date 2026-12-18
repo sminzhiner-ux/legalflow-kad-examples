@@ -18,7 +18,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: sminzhiner-ux/legalflow-rs
-          ref: 8ed0e007b9be7d9f2370e73c7a2aec114a5463e7
+          ref: c57179603394d90d2d69115e60477c71e8b4f998
           persist-credentials: false
           path: app
           fetch-depth: 0
@@ -33,10 +33,10 @@ jobs:
           test "$(git -C app rev-parse 8cdc0f6c2adb253ae553da0d6cddb5424d763bd4:tools/pdf_study)" = 4fe9ecb817fe5f82d385bf2f7c8157a60b73ca0f
           git -C app merge-base --is-ancestor 70a738caa1ccac65fb042377e86f74b075bf7969 HEAD
           test "$(git -C app rev-parse 70a738caa1ccac65fb042377e86f74b075bf7969:tools/pdf_study)" = eee7004677b4357b9a4e7ff5b5d754077305436f
-          test "$(git -C app rev-parse HEAD)" = 8ed0e007b9be7d9f2370e73c7a2aec114a5463e7
+          test "$(git -C app rev-parse HEAD)" = c57179603394d90d2d69115e60477c71e8b4f998
           tree=$(git -C app rev-parse HEAD:tools/pdf_study)
           echo "$tree"
-          test "$tree" = a11aaac5e5f5b345d192963eae7ea4616b7f17cc
+          test "$tree" = 0521fde20adb68d1464219cb6aa1c6141144dc33
           docker build --quiet --tag pdf-study app/tools/pdf_study
           docker run --rm --network none --read-only --cap-drop=ALL --security-opt no-new-privileges \
             --pids-limit 64 --memory 1g -v "$PWD/app/examples/pdf-study/romashka.pdf:/demo.pdf:ro" \
