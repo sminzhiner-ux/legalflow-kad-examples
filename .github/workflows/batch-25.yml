@@ -1,0 +1,111 @@
+name: Сравнение двух версий по задаче 25
+
+on:
+  push:
+    branches: [check/25-pdf-20261218]
+
+permissions:
+  contents: read
+
+jobs:
+  study:
+    name: PDF / сравнение
+    if: github.repository == 'sminzhiner-ux/legalflow-kad-examples'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - name: Взять первоначальные правила № 23
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: sminzhiner-ux/legalflow-rs
+          ref: e1072694019146787fd4bded963fdc993bd1b170
+          persist-credentials: false
+          path: original
+          sparse-checkout: |
+            tools/pdf_study
+            examples/pdf-study
+      - name: Взять зафиксированную версию № 25
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: sminzhiner-ux/legalflow-rs
+          ref: cd7fbc6e014a2c7b73df005c0bee458e75ba3829
+          persist-credentials: false
+          path: app
+          sparse-checkout: |
+            tools/pdf_study
+            examples/pdf-study
+      - name: Сверить версию и подготовить изолированное окружение
+        run: |
+          set -eu
+          test "$(git -C original rev-parse HEAD)" = e1072694019146787fd4bded963fdc993bd1b170
+          test "$(git -C original rev-parse HEAD:tools/pdf_study)" = 6e79fbab3109a746b0e021db6b97f600bff0c7e2
+          test "$(git -C app rev-parse HEAD)" = cd7fbc6e014a2c7b73df005c0bee458e75ba3829
+          tree=$(git -C app rev-parse HEAD:tools/pdf_study)
+          echo "$tree"
+          test "$tree" = cc8ada9840beda2e897a22d7b7a9838b5c9ccf7e
+          docker build --quiet --tag pdf-study app/tools/pdf_study
+          docker run --rm --network none --read-only --cap-drop=ALL --security-opt no-new-privileges \
+            --pids-limit 64 --memory 1g -v "$PWD/app/examples/pdf-study/romashka.pdf:/demo.pdf:ro" \
+            -v "$PWD/app/examples/pdf-study/recess.pdf:/recess.pdf:ro" pdf-study -m unittest discover
+          docker run --rm --network none --read-only --entrypoint pdftotext pdf-study -v
+      - name: Подготовить открытый сертификат только для этого запуска
+        run: |
+          set -eu
+          umask 077
+          openssl req -x509 -newkey rsa:3072 -nodes -days 1 -subj "/CN=checks-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            -keyout "$RUNNER_TEMP/receive.key" -out "$RUNNER_TEMP/receive.crt" 2>/dev/null
+          openssl x509 -in "$RUNNER_TEMP/receive.crt" -noout -subject -fingerprint -sha256
+      - name: Передать открытый сертификат составителю набора
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: receive-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/receive.crt
+          retention-days: 1
+          if-no-files-found: error
+      - name: Принять зашифрованный архив и сверить зафиксированный состав
+        working-directory: ${{ runner.temp }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          umask 077
+          tmpref="transfer-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          echo "Жду однократный вход $tmpref"
+          commit=''
+          for j in {1..62}; do
+            if commit=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$tmpref" --jq '.object.sha' 2>/dev/null); then
+              break
+            fi
+            sleep 10
+          done
+          [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
+          git init --bare -q relay.git
+          git --git-dir=relay.git fetch --quiet --depth=1 --no-tags \
+            "https://github.com/$GITHUB_REPOSITORY.git" "refs/heads/$tmpref"
+          test "$(git --git-dir=relay.git rev-parse FETCH_HEAD)" = "$commit"
+          git --git-dir=relay.git cat-file blob "$commit:input.p7m" > envelope.p7m
+          test "$(stat -c %s envelope.p7m)" -gt 37535323
+          echo "Архив получен в двоичном виде"
+          openssl cms -decrypt -binary -inform DER -in envelope.p7m -recip receive.crt \
+            -inkey receive.key -out input.zip 2>/dev/null
+          echo 'b3fc0339f4fb50cdf166044300cd59a9b9809219762fe7a1538f350a5b3efe1d  input.zip' | sha256sum --check --status
+          rm -f -- receive.key envelope.p7m
+          chmod 0444 input.zip
+          echo "Контрольная сумма совпала"
+      - name: Дважды проверить каждый вариант без сети, записи и вывода текстов
+        run: |
+          set -eu
+          opts=(--rm --network none --read-only --cap-drop=ALL --security-opt no-new-privileges
+                --pids-limit 64 --memory 1g --log-driver=none
+                -v "$PWD/original/tools/pdf_study/extract.py:/study/original.py:ro")
+          docker run "${opts[@]}" -v "$RUNNER_TEMP/input.zip:/input.zip:ro" \
+            pdf-study compare.py > "$RUNNER_TEMP/result.json"
+          docker run -i "${opts[@]}" pdf-study compare.py --summary < "$RUNNER_TEMP/result.json"
+          rm -f -- "$RUNNER_TEMP/input.zip"
+      - name: Передать обезличенные счётчики по актам без цитат, дат и номеров дел
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: outcomes-25
+          path: ${{ runner.temp }}/result.json
+          retention-days: 1
+          if-no-files-found: error
