@@ -28,7 +28,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: sminzhiner-ux/legalflow-rs
-          ref: a48ee5bc4e7790e672b6773364deddcd31cd9117
+          ref: 681582aef5dd1865e98893a32be862ee33f05e68
           persist-credentials: false
           path: app
           sparse-checkout: |
@@ -39,10 +39,10 @@ jobs:
           set -eu
           test "$(git -C original rev-parse HEAD)" = e1072694019146787fd4bded963fdc993bd1b170
           test "$(git -C original rev-parse HEAD:tools/pdf_study)" = 6e79fbab3109a746b0e021db6b97f600bff0c7e2
-          test "$(git -C app rev-parse HEAD)" = a48ee5bc4e7790e672b6773364deddcd31cd9117
+          test "$(git -C app rev-parse HEAD)" = 681582aef5dd1865e98893a32be862ee33f05e68
           tree=$(git -C app rev-parse HEAD:tools/pdf_study)
           echo "$tree"
-          test "$tree" = 0bcf73329f3d64b07477e370440c7fc4e406f953
+          test "$tree" = 4fe9ecb817fe5f82d385bf2f7c8157a60b73ca0f
           docker build --quiet --tag pdf-study app/tools/pdf_study
           docker run --rm --network none --read-only --cap-drop=ALL --security-opt no-new-privileges \
             --pids-limit 64 --memory 1g -v "$PWD/app/examples/pdf-study/romashka.pdf:/demo.pdf:ro" \
