@@ -84,11 +84,11 @@ jobs:
             "https://github.com/$GITHUB_REPOSITORY.git" "refs/heads/$tmpref"
           test "$(git --git-dir=relay.git rev-parse FETCH_HEAD)" = "$commit"
           git --git-dir=relay.git cat-file blob "$commit:input.p7m" > envelope.p7m
-          test "$(stat -c %s envelope.p7m)" -gt 37535857
+          test "$(stat -c %s envelope.p7m)" -gt 35643348
           echo "Архив получен в двоичном виде"
           openssl cms -decrypt -binary -inform DER -in envelope.p7m -recip receive.crt \
             -inkey receive.key -out input.zip 2>/dev/null
-          echo '4dcd17bba44b5567cb161643b417b68a7ff099c8dc68ee4894594fa0e3a3bb7a  input.zip' | sha256sum --check --status
+          echo 'b9a3d5cd3b0593056e5d44b9d6ce1160e3d279f68f2010fa6ae0cab6530b898e  input.zip' | sha256sum --check --status
           rm -f -- receive.key envelope.p7m
           chmod 0444 input.zip
           echo "Контрольная сумма совпала"
@@ -99,7 +99,7 @@ jobs:
                 --pids-limit 64 --memory 1g --log-driver=none
                 -v "$PWD/original/tools/pdf_study/extract.py:/study/original.py:ro")
           docker run "${opts[@]}" -v "$RUNNER_TEMP/input.zip:/input.zip:ro" \
-            pdf-study compare.py > "$RUNNER_TEMP/result.json"
+            pdf-study compare.py > "$RUNNER_TEMP/result.json" 2>/dev/null
           docker run -i "${opts[@]}" pdf-study compare.py --summary < "$RUNNER_TEMP/result.json"
           rm -f -- "$RUNNER_TEMP/input.zip"
       - name: Передать обезличенные счётчики по актам без цитат, дат и номеров дел
