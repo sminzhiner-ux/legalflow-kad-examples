@@ -30,10 +30,27 @@ def printable(r):
     return t.strftime("%Y-%m-%d %H:%M")
 
 
+def court_matches(source, r):
+    if r["level"] != LEVELS[source["level"]]:
+        return False
+    if r["court"] == source["court"]:
+        return True
+    short = re.fullmatch(r"(\d+) ААС", source["court"])
+    return bool(short and r["level"] == 2 and r["tag"] == short[1] + "AAS" and
+                r["court"] == short[1] + " арбитражный апелляционный суд")
+
+
 def room(value):
+    # Сравнивается только номер. Полная подпись остаётся в выписке.
     text = re.sub(r"\s+", " ", value.lower().strip())
-    match = re.fullmatch(r"(?:(?:зал(?: судебных заседаний)?|каб\.?|кабинет|к\.)\s*)?(?:№\s*)?([\dа-яa-z.-]+)", text)
-    return match[1] if match else text
+    number = r"(\d+(?:[.-]\d+)*[а-яa-z]?)"
+    plain = re.fullmatch(r"(?:№\s*)?" + number, text)
+    if plain:
+        return plain[1]
+    named = re.fullmatch(
+        r"(?:корп\.\s*\d+\s+)?(?:зал(?: (?:судебных )?заседаний)?|каб\.?|кабинет|к\.)\s*(?:№\s*)?"
+        + number + r"(?:\s+(?:[а-яё-]+ д\.\s*\d+|\(\d+ этаж\)))?", text)
+    return named[1] if named else text
 
 
 def kind(title):
@@ -113,7 +130,7 @@ def view(source, receipts):
         else:
             if any(not r["act"] or r["deleted"] for r in evidence):
                 faults.append("статус")
-            if any(r["court"] != d["court"] or r["level"] != LEVELS[d["level"]] for r in evidence):
+            if any(not court_matches(d, r) for r in evidence):
                 faults.append("суд или инстанция")
             if any(r["instance"] != r["section"] for r in evidence):
                 faults.append("производство строки отличается от раздела")
@@ -146,10 +163,19 @@ def view(source, receipts):
                  attached_cases=len({r["source"]["case"] for r in attached}),
                  tied_cases=len({x[0] for x in sources}), tied_keys=len(set(sources)),
                  tied_range=span([r["slot"][:10] for r in timed]),
-                 timed_before_pdf=sum(bool(r["receipt"]) and r["rows"][0]["saved"][:19] < r["receipt"][:19] for r in timed),
+                 timed_before_pdf=sum(bool(r["receipt"]) and datetime.fromisoformat(r["rows"][0]["saved"]) < datetime.fromisoformat(r["receipt"]) for r in timed),
                  timed_with_receipt=sum(bool(r["receipt"]) for r in timed),
                  timed_rooms=sum(bool(r["rows"][-1]["place"]) for r in timed),
                  timed_zones=sum("МСК" in r["rows"][-1]["lines"][0].upper() for r in timed))
+    stats["alias_acts"] = sum(r["rows"][-1]["court"] != r["source"]["court"] for r in attached)
+    stats["timed_alias"] = sum(r["rows"][-1]["court"] != r["source"]["court"] for r in timed)
+    stats["cases_any_page_missing"] = len({case for (case, inst, page) in pages
+                                          if (case, inst) not in complete_sections})
+    stats["reported_total"] = sum(v[-1]["total"] for (case, inst, page), v in pages.items() if page == 1)
+    stats["observed_total"] = sum(v[-1]["count"] for v in pages.values())
+    stats["calendar_without_eligible_row"] = len(set(valid) - set(sources))
+    stats["calendar_day_minutes"] = len({r[:4] for r in valid})
+    stats["distinct_linked_day_minutes"] = len({r[:4] for r in sources})
     stats["missing_slots"] = sum(bool(r["lines"] or r["time"]) and not printable(r)
                                  for p in history for r in p["rows"])
     stats["bound_copies"] = sum(len(d["rows"]) - 1 for d in timed)

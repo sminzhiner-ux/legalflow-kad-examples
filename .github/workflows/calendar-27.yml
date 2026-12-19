@@ -125,7 +125,7 @@ jobs:
           cd "$RUNNER_TEMP"
           jq -c '{inventory,transitions,links,repeat,charter}' summary.json
           for v in c571796 a952c80; do
-            jq -c --arg v "$v" '.versions[$v] | {version:$v,paired,timed,all_pdf,early_copies}' summary.json
+            jq -c --arg v "$v" '.versions[$v] | {version:$v,paired,timed,workload,all_pdf,early_copies}' summary.json
           done
           (cd export && zip -q -r ../private.zip .)
           openssl cms -encrypt -binary -aes-256-cbc -in private.zip -outform DER \

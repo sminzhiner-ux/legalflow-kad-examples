@@ -19,8 +19,11 @@ def choice(hours, other, same_basis, unresolved):
         return "unclear"
     if not hours:
         return "kad_review" if unresolved else "kad_only"
-    if len(hours) != 1 or unresolved:
+    if unresolved:
         return "unclear"
+    if len(hours) > 1:
+        # Второе прямое назначение в этом же акте сохраняется самостоятельно.
+        return "partial" if hours.count(other) == 1 else "unclear"
     return "agree" if hours[0] == other else "prefer_pdf"
 
 
@@ -38,11 +41,12 @@ def classify(found, evidence):
         result = status
     field = "not_paired"
     zone = "not_paired"
-    if result in ("agree", "prefer_pdf"):
-        left, right = room(clear[0]["room"]), room(row["place"])
+    if result in ("agree", "prefer_pdf", "partial"):
+        matching = clear[times.index(slot)] if result == "partial" else clear[0]
+        left, right = room(matching["room"]), room(row["place"])
         field = ("equal" if left == right else "different") if left and right else (
             "pdf_only" if left else "kad_only" if right else "neither")
-        pdf_zone = clear[0]["zone"]
+        pdf_zone = matching["zone"]
         kad_zone = "МСК" in row["lines"][0].upper()
         zone = ("explicit_both" if kad_zone else "pdf_only") if pdf_zone and "без уточнения" not in pdf_zone else (
             "kad_only" if kad_zone else "neither")
@@ -68,6 +72,20 @@ def judge(doc, marks):
     require(len(check) == len(marks))
     stats = Counter(acts=1, expected=len(direct), conditional=len(conditions))
     stats["conditional_marked"] = sum(check[i] == "conditional" for i in conditions)
+    stats["conditional_with_first"] = sum(evidence["slot"] != local[i] and
+        evidence["slot"] in pair["times"] and evidence["slot"] in {local[j] for j in direct} for i in conditions)
+    stats["both_times"] = sum(local[i] == evidence["slot"] and local[i] in pair["times"] for i in direct)
+    stats["only_kad"] = sum(local[i] == evidence["slot"] and local[i] not in pair["times"] for i in direct)
+    stats["only_pdf"] = sum(local[i] != evidence["slot"] and local[i] in pair["times"] for i in direct)
+    stats["no_time"] = sum(local[i] != evidence["slot"] and local[i] not in pair["times"] for i in direct)
+    if pair["rooms"] == "different":
+        stats["room_dispute_with_reference"] = sum(
+            bool(marks[i]["room"]) and room(marks[i]["room"]) != room(evidence["rows"][-1]["place"])
+            and local[i] == evidence["slot"] and check[i] == "correct" for i in direct)
+    if pair["rooms"] == "kad_only":
+        stats["room_filled_from_reference"] = sum(
+            bool(marks[i]["room"]) and room(marks[i]["room"]) == room(evidence["rows"][-1]["place"])
+            and local[i] == evidence["slot"] for i in direct)
     slot = evidence["slot"]
     for source, times in (("pdf", pair["times"]), ("kad", [slot] if slot else []), ("joint", pair["picked"])):
         remaining = list(times)
@@ -96,7 +114,7 @@ def judge(doc, marks):
                             (local[i] == slot or (len(direct) == 1 and pair["kad_open"]))]
                 if pair["joint_open"]:
                     addressed += captured
-                    useful |= bool(captured or remaining or pair["rooms"] == "different" or
+                    useful |= bool(captured or remaining or stats["room_dispute_with_reference"] or
                                    pair["bucket"] == "uncertain")
                 stats["added_open"] += added
                 stats["recovered_by_alert"] += len(set(addressed) & set(pdf_failures) -
@@ -132,6 +150,7 @@ def aggregate(docs):
         return dict(acts=len(docs), cases=len({d["group"] for d in docs}), expected=total["expected"],
                     conditional=total["conditional"], pdf_right=total["pdf_right"],
                     pdf_alerted=total["pdf_alerted"], pdf_silent=total["pdf_silent"])
+    require(sum(total[k] for k in ("both_times", "only_kad", "only_pdf", "no_time")) == total["expected"])
     for mode in ("pdf", "kad", "joint"):
         require(sum(total[mode + suffix] for suffix in ("_right", "_alerted", "_silent")) == total["expected"])
     days = [r["day"] for d in docs for r in d["marks"] if r["action"] != "conditional"]
@@ -170,6 +189,16 @@ def compare(version, kad):
                    outside=aggregate([d for d in docs if not d["pair"]["paired"]]),
                    by_status={s: aggregate([d for d in docs if d["evidence"]["status"] == s])
                               for s in sorted({d["evidence"]["status"] for d in docs})})
+    # Рабочая нагрузка на всём корпусе. У дел без снимка нет оценки пользы КАД.
+    metrics["workload"] = dict(
+        pdf=sum(d["pair"]["pdf_open"] for d in docs),
+        joint=sum(d["pair"]["joint_open"] for d in docs),
+        joint_needless=sum(d["stats"]["joint_needless"] for d in docs),
+        added_by_link=sum(d["pair"]["bucket"] == "uncertain" and not d["pair"]["pdf_open"] for d in docs),
+        added_by_room=sum(d["pair"]["rooms"] == "different" and not d["pair"]["pdf_open"] for d in docs),
+        unpaired_direct=sum(d["stats"]["expected"] for d in docs if not d["pair"]["paired"]),
+        extracted_minutes=sum(len(d["pair"]["picked"]) for d in docs),
+    )
     return docs, metrics
 
 
@@ -196,6 +225,13 @@ def main():
                 for other in (reversed_view, repeated_view):
                     require(d["pair"] == classify(d["findings"], other[d["key"]]))
     require(details["c571796"].keys() == details["a952c80"].keys())
+    for v in versions.values():
+        require(v["paired"]["lost"] == v["paired"]["joint_extra"] == v["paired"]["joint_duplicates"] == 0)
+        require(v["paired"]["conditional_marked"] == v["paired"]["conditional"])
+        require(v["paired"]["joint_conditional_as_fact"] == 0)
+        require(v["paired"]["only_pdf"] >= 1 and v["paired"]["only_kad"] >= 1)
+        require(v["paired"]["buckets"]["partial"] and v["paired"]["room_dispute_with_reference"])
+        require(v["workload"]["pdf"] == sum(p["totals"]["open"] for p in v["all_pdf"].values()))
     stats = dict(inventory=overview, versions=versions, charter="10:00 / 11:00", repeat=True)
     deliver(details, source, stats)
     return stats

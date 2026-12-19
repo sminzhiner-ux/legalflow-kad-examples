@@ -16,7 +16,7 @@ NAMES = {"set": "Назначение", "move": "Перенос", "break": "По
          "cancel": "Отмена", "conditional": "Условная дата"}
 GRADE = dict(correct="найдено", conditional="условие отмечено", missed="нет адресного сигнала",
              referred="сверить", extra="лишний ответ", unrelated="сигнал без зачёта")
-PAIR = dict(agree="Часы совпали", prefer_pdf="Разные часы, выбрано время из PDF",
+PAIR = dict(partial="Один момент совпал, второе время только в PDF", agree="Часы совпали", prefer_pdf="Разные часы, выбрано время из PDF",
             kad_only="Часы только у КАД, сверить", kad_review="КАД указал время, PDF требует сверки",
             unclear="Неясная связь, без выбора", uncertain="Строка КАД требует сверки",
             pdf_only="В строке КАД нет времени", neither="У обоих нет однозначного времени",
@@ -59,23 +59,31 @@ def show_pdf(doc, prefix=""):
         gaps = ["зал" if k == "room" else "прежняя дата" if k == "previous" else "пояс"
                 for k in ("room", "previous", "zone") if claim.get(k) in ("missing", "wrong")]
         if gaps:
-            result += ", проверить " + ", ".join(gaps)
+            result += ", требуется сверка (" + ", ".join(gaps) + ")"
         output.append(link(doc, f["page"], prefix) + " " + safe(text) + " (" + result + ")")
-    return "<br>".join(output) or link(doc, 1, prefix) + " нет сигнала"
+    fallback = doc["marks"][0]["page"] if doc["marks"] else 1
+    return "<br>".join(output) or link(doc, fallback, prefix) + " нет сигнала"
 
 
-def describe(doc):
+def describe(doc, mark=None):
     e = doc["evidence"]
     status = PAIR[doc["pair"]["bucket"]]
-    if e["status"] == "no_snapshot":
+    if e["status"] == "no_snapshot" and doc["tag"] == "early":
         return status
     if e["slot"]:
+        if mark and mark["action"] == "conditional" and doc["stats"]["conditional_with_first"]:
+            status = "Только первое назначение"
         status += ", " + display_slot(e["slot"])
+    if doc["pair"]["rooms"] == "different":
+        status += ". Расхождение в номере зала"
+    elif doc["pair"]["rooms"] == "kad_only":
+        status += ". Помещение только у КАД"
     return "[" + status + "](kad/" + doc["key"] + ".md)"
 
 
 def notice(d):
-    return (d["pair"]["joint_open"] or d["pair"]["bucket"] not in ("agree", "neither", "no_snapshot") or
+    return (d["pair"]["joint_open"] or d["pair"]["bucket"] not in ("agree", "neither") and d["tag"] == "late" or
+            d["pair"]["rooms"] == "kad_only" or d["stats"].get("kad_type_different") or
             "missed" in d["score"]["outcome"] or
             any(c["state"] == "extra" or any(c.get(field) in ("missing", "wrong")
                 for field in ("room", "zone", "previous")) for c in d["score"]["claims"]))
@@ -101,9 +109,21 @@ def record(doc, other, source):
                      display_slot(mark["day"] + " " + mark["at"]) +
                      (", зал " + safe(mark["room"]) if mark["room"] else "") +
                      (", " + safe(mark["zone"]) if mark["zone"] else "") + " по разметке.")
+    if doc["pair"]["rooms"] == "different":
+        lines.extend(["", "**Причина сверки**. Дата и минута совпадают, номера помещений различаются. "
+                      "Проверить зал по первоисточнику."])
+    if doc["pair"]["bucket"] == "partial":
+        lines.extend(["", "**Два назначения**. Одна строка КАД подтверждает только своё время. "
+                      "Второе время не отменяется и не сливается с первым."])
+    if doc["pair"]["type"] and any(mark["action"] != "conditional" and mark["action"] != doc["pair"]["type"]
+                                   for mark in doc["marks"]):
+        lines.extend(["", "**Тема**. В заголовке КАД и в разметке текста действия обозначены по-разному. "
+                      "Темы не использовались как ключ."])
     if e["faults"]:
         lines.extend(["", "**Без выбора**. " + ", ".join(e["faults"]) + "."])
-    if not e["rows"]:
+    if e["status"] == "no_snapshot":
+        lines.extend(["", "Есть указатель на акт. Сам ответ с хронологией не сохранился."])
+    elif not e["rows"]:
         lines.extend(["", "В доступной части нет строки с идентификатором этого акта. "
                       "Соседняя дата в том же деле не устанавливает связь."])
     for row in e["rows"]:
@@ -132,6 +152,7 @@ def deliver(versions, source, stats):
               "Разные заседания в одной фразе сохраняют собственные результаты. "
               "Пять повторных экземпляров исключены. Переход к странице зависит от программы просмотра PDF.", "",
               "## Два пропуска, четыре сверки и девять условий", "",
+              "Для условных дат в последнем столбце показано время первого заседания. Условие остаётся в PDF.", "",
               "| Страница и основание | По разметке | c571796 | a952c80 | КАД |", "| --- | --- | --- | --- | --- |"]
     attention = table.copy()
     index = ["# Сопоставление всех разных актов", "", "[К спорным случаям](details.md) · [К хронологии](history.md)",
@@ -153,8 +174,8 @@ def deliver(versions, source, stats):
             expected.append(anchor + " " + when)
             if prior != "correct":
                 special += 1
-                report.append(f"| {anchor} | {when} | {GRADE[prior]} | {GRADE[later]} | {describe(before)} |")
-        ref = "<br>".join(expected) or link(before) + " без даты"
+                report.append(f"| {anchor} | {when} | {GRADE[prior]} | {GRADE[later]} | {describe(before, mark)} |")
+        ref = "<br>".join(expected) or link(before) + " без нового распоряжения"
         row = f"| {ref} | {show_pdf(before)} | {show_pdf(after)} | {describe(before)} |"
         index.append(row)
         if notice(before) or notice(after):
