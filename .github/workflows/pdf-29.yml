@@ -1,0 +1,136 @@
+name: Сверка чтения оригиналов без подсказок
+
+on:
+  push:
+    branches: [check/29-saved-pdf]
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    if: github.repository == 'sminzhiner-ux/legalflow-kad-examples'
+    name: Распознавание в приложении и прежний подсчёт № 25
+    runs-on: ubuntu-24.04
+    timeout-minutes: 23
+    steps:
+      - name: Взять методику и ранее сохранённые копии первой части
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          path: history
+          sparse-checkout: |
+            pdf
+            study27
+            study29
+      - name: Получить адаптер и зафиксированную методику
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: sminzhiner-ux/legalflow-rs
+          ref: 6e73483527667e164550816c3998ebb4cd0e8220
+          fetch-depth: 0
+          persist-credentials: false
+          path: app
+      - name: Сверить версии и собрать адаптер до получения исходных данных
+        run: |
+          set -euo pipefail
+          test "$(git -C history rev-parse HEAD:study27)" = 1defcc324e5edf269a4c97931816b106e1b85e13
+          test "$(git -C history rev-parse HEAD:pdf)" = 0ba9fb81ba03f69b9ec43c4277190197f9508c3b
+          test "$(git -C history rev-parse HEAD:manifest.csv)" = 517b8e243f4aef9637ada8660eb68adc66621be6
+          test "$(git -C history rev-parse HEAD:schedule.csv)" = 7b9642bfa55653b3b5ac824dfc3757ef49a73ebc
+          test "$(git -C app rev-parse HEAD:integrations/pdf)" = 0ff3dac4047d0aff949c84bfaa9f86f61f3401d6
+          before=a952c80c16a1065936a00f7a2e6a73983d94f667
+          test "$(git -C app rev-parse "$before:tools/pdf_study")" = 2debd9ac9d8b3ddebe4d33c1794e2cff0841cc42
+          mkdir former
+          git -C app archive "$before" -- tools/pdf_study | tar -x -C former
+          docker build --quiet --tag saved-pdf former/tools/pdf_study
+          docker run --rm --network none --read-only --entrypoint pdftotext saved-pdf -v
+          rustup target add x86_64-unknown-linux-musl
+          mkdir -p app/integrations/pdf/examples
+          cp history/study29/adapter.rs app/integrations/pdf/examples/adapter.rs
+          cd app
+          cargo build --locked --target x86_64-unknown-linux-musl -p legalflow-pdf --example adapter
+      - name: Подготовить однократное получение входа
+        run: |
+          set -eu
+          umask 077
+          openssl req -x509 -newkey rsa:3072 -nodes -days 1 -subj "/CN=checks-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            -keyout "$RUNNER_TEMP/receive.key" -out "$RUNNER_TEMP/receive.crt" 2>/dev/null
+          openssl x509 -in "$RUNNER_TEMP/receive.crt" -noout -subject -fingerprint -sha256
+      - name: Передать открытый сертификат
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: receive-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/receive.crt
+          retention-days: 1
+          if-no-files-found: error
+      - name: Сверить архив, замороженные ответы и таблицу хронологии
+        working-directory: ${{ runner.temp }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          ref="transfer-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          commit=''
+          for j in {1..60}; do
+            if commit=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$ref" --jq '.object.sha' 2>/dev/null); then break; fi
+            sleep 10
+          done
+          [[ "$commit" =~ ^[0-9a-f]{40}$ ]]
+          git init --bare -q relay.git
+          for d in 0 8 20 40; do
+            sleep "$d"
+            if git --git-dir=relay.git fetch -q --no-tags --depth=1 \
+              "https://github.com/$GITHUB_REPOSITORY.git" "refs/heads/$ref"; then break; fi
+          done
+          test "$(git --git-dir=relay.git rev-parse FETCH_HEAD)" = "$commit"
+          git --git-dir=relay.git cat-file blob "$commit:input.p7m" > envelope.p7m
+          openssl cms -decrypt -binary -inform DER -in envelope.p7m -recip receive.crt \
+            -inkey receive.key -out packet.zip 2>/dev/null
+          echo '495d44534ba89a519b071731d3bea1608257c5103f77e5f992ca8dda86258ea6  packet.zip' | sha256sum --check --status
+          rm -f -- receive.key envelope.p7m
+          mkdir input answers blind
+          unzip -qq packet.zip -d input
+          cd input
+          sha256sum --check --status <<'DIGEST'
+          dd9afe0b9875d5dbad7e01eab53b3d5094ad9622fb8ca78fe224fd7a2ef13721  early.zip
+          4dcd17bba44b5567cb161643b417b68a7ff099c8dc68ee4894594fa0e3a3bb7a  late.zip
+          9ce694f3b7607a31c7ec354d1b702c45129dbd9568f899297ac2e67a15ac3bb7  early.json
+          de7f03997986a93295810f4c3346248b9afaa8308e4f8ad9fff4c65a07ea5320  late.json
+          f492ddce9a10205896e0db249665e9cbe22f48fe609e58631de5afda2918c5bd  projection.json
+          51a9b1839139ca39678fe376c0971cc4a8bc76729cec684e19fefad26010b0b7  return.crt
+          DIGEST
+          echo "Состав и контрольные суммы совпали."
+      - name: Отделить 301 копию и прочитать каждую дважды без сети и без разметки
+        run: |
+          set -euo pipefail
+          opts=(--rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges
+            --user "$(id -u):$(id -g)" --pids-limit 64 --memory 1g --log-driver none)
+          docker run "${opts[@]}" -v "$PWD/history/study29:/work:ro" \
+            -v "$PWD/history/pdf:/old/pdf:ro" -v "$RUNNER_TEMP/input/late.zip:/input/late.zip:ro" \
+            -v "$RUNNER_TEMP/blind:/blind:rw" saved-pdf /work/blind.py > /dev/null 2>&1
+          docker run "${opts[@]}" --tmpfs /tmp:rw,nosuid,nodev,noexec,size=16m \
+            -e LEGALFLOW_PYTHON=/usr/local/bin/python3 --entrypoint /adapter \
+            -v "$PWD/app/target/x86_64-unknown-linux-musl/debug/examples/adapter:/adapter:ro" \
+            -v "$RUNNER_TEMP/blind:/blind:ro" -v "$RUNNER_TEMP/answers:/answers:rw" \
+            saved-pdf > /dev/null 2>&1
+          echo '301 PDF, повторные ответы совпали.'
+      - name: Сверить с исходным результатом и неизменённой разметкой
+        run: |
+          set -euo pipefail
+          opts=(--rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges
+            --user "$(id -u):$(id -g)" --pids-limit 64 --memory 1g --log-driver none
+            -e PYTHONPATH=/study:/work -v "$PWD/history/study27:/work:ro"
+            -v "$RUNNER_TEMP/input:/input:ro" -v "$PWD/history/pdf:/old/pdf:ro"
+            -v "$PWD/history/manifest.csv:/old/manifest.csv:ro" -v "$PWD/history/schedule.csv:/old/schedule.csv:ro")
+          docker run "${opts[@]}" saved-pdf /work/frozen.py a952c80 > "$RUNNER_TEMP/answers/a952c80.json"
+          docker run "${opts[@]}" -v "$PWD/history/study29:/analysis:ro" -v "$RUNNER_TEMP/answers:/answers:ro" \
+            saved-pdf /analysis/score.py > "$RUNNER_TEMP/summary.json"
+          cd "$RUNNER_TEMP"
+          jq -c '{totals,kinds,counts,fields,before_after,difficulties}' summary.json
+          jq -c '{alignment,time_basis,openings,video,reasons}' summary.json
+          jq -e '.totals.correct >= 174 and .totals.extra == 0 and .totals.read_errors == 0 and
+              .totals.missed == 0 and .kinds.conditional.conditional == 9 and
+              (.difficulties.video_correct // .difficulties.video_reason_verified) == 1 and
+              (.difficulties.two_times_correct // .difficulties.two_times_reason_verified) == 1' summary.json
