@@ -27,7 +27,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: sminzhiner-ux/legalflow-rs
-          ref: 4191709dd4fb209b300ea25f5121685e6dcbb143
+          ref: 3b668b1ac420ab0afb49db2cdd513c6a79614781
           fetch-depth: 0
           persist-credentials: false
           path: app
@@ -38,7 +38,7 @@ jobs:
           test "$(git -C history rev-parse HEAD:pdf)" = 0ba9fb81ba03f69b9ec43c4277190197f9508c3b
           test "$(git -C history rev-parse HEAD:manifest.csv)" = 517b8e243f4aef9637ada8660eb68adc66621be6
           test "$(git -C history rev-parse HEAD:schedule.csv)" = 7b9642bfa55653b3b5ac824dfc3757ef49a73ebc
-          test "$(git -C app rev-parse HEAD:integrations/pdf)" = 4f314621ce505599d323ab542078d3d977328bf8
+          test "$(git -C app rev-parse HEAD:integrations/pdf)" = 09ba755237a02b973c42eea6d97a1ca745b209fa
           before=a952c80c16a1065936a00f7a2e6a73983d94f667
           test "$(git -C app rev-parse "$before:tools/pdf_study")" = 2debd9ac9d8b3ddebe4d33c1794e2cff0841cc42
           mkdir former
