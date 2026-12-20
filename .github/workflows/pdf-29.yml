@@ -27,7 +27,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: sminzhiner-ux/legalflow-rs
-          ref: 6e73483527667e164550816c3998ebb4cd0e8220
+          ref: 6304d024fb0866355c051aeb0ee08340a309d1f8
           fetch-depth: 0
           persist-credentials: false
           path: app
@@ -38,7 +38,7 @@ jobs:
           test "$(git -C history rev-parse HEAD:pdf)" = 0ba9fb81ba03f69b9ec43c4277190197f9508c3b
           test "$(git -C history rev-parse HEAD:manifest.csv)" = 517b8e243f4aef9637ada8660eb68adc66621be6
           test "$(git -C history rev-parse HEAD:schedule.csv)" = 7b9642bfa55653b3b5ac824dfc3757ef49a73ebc
-          test "$(git -C app rev-parse HEAD:integrations/pdf)" = 0ff3dac4047d0aff949c84bfaa9f86f61f3401d6
+          test "$(git -C app rev-parse HEAD:integrations/pdf)" = e60bfaee76c3de2a678e83fdb52b6986c9cfc9fe
           before=a952c80c16a1065936a00f7a2e6a73983d94f667
           test "$(git -C app rev-parse "$before:tools/pdf_study")" = 2debd9ac9d8b3ddebe4d33c1794e2cff0841cc42
           mkdir former
@@ -124,13 +124,14 @@ jobs:
             -e PYTHONPATH=/study:/work -v "$PWD/history/study27:/work:ro"
             -v "$RUNNER_TEMP/input:/input:ro" -v "$PWD/history/pdf:/old/pdf:ro"
             -v "$PWD/history/manifest.csv:/old/manifest.csv:ro" -v "$PWD/history/schedule.csv:/old/schedule.csv:ro")
-          docker run "${opts[@]}" saved-pdf /work/frozen.py a952c80 > "$RUNNER_TEMP/answers/a952c80.json"
+          docker run "${opts[@]}" saved-pdf /work/frozen.py a952c80 > "$RUNNER_TEMP/answers/a952c80.json" 2>/dev/null
           docker run "${opts[@]}" -v "$PWD/history/study29:/analysis:ro" -v "$RUNNER_TEMP/answers:/answers:ro" \
-            saved-pdf /analysis/score.py > "$RUNNER_TEMP/summary.json"
+            saved-pdf /analysis/score.py > "$RUNNER_TEMP/summary.json" 2>/dev/null
           cd "$RUNNER_TEMP"
           jq -c '{totals,kinds,counts,fields,before_after,difficulties}' summary.json
           jq -c '{alignment,time_basis,openings,video,reasons}' summary.json
-          jq -e '.totals.correct >= 174 and .totals.extra == 0 and .totals.read_errors == 0 and
+          jq -c '{parts,previous}' summary.json
+          jq -e '.totals.acts == 296 and .totals.cases == 77 and .totals.correct >= 174 and .totals.extra == 0 and .totals.read_errors == 0 and
               .totals.missed == 0 and .kinds.conditional.conditional == 9 and
               (.difficulties.video_correct // .difficulties.video_reason_verified) == 1 and
               (.difficulties.two_times_correct // .difficulties.two_times_reason_verified) == 1' summary.json
